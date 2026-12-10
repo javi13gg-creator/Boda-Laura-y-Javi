@@ -203,6 +203,8 @@ handleForm(adminLogin, (fields) => {
   }
   adminLogin.hidden = true;
   dashboard.hidden = false;
+  refreshLinks(true);
+  byId("links-status").textContent = "";
   renderReports();
   byId("admin-logout").focus();
 });
@@ -223,3 +225,79 @@ window.addEventListener("storage", (event) => {
 });
 
 renderEntries();
+const linksKey = "laura-javi-demo-links-v1";
+const editor = byId("service-links");
+const services = {
+  spotify: ["open.spotify.com", "spotify.link"],
+  fotos: ["photos.app.goo.gl", "photos.google.com"],
+  kahoot: ["kahoot.it", "www.kahoot.it", "play.kahoot.it", "create.kahoot.it"]
+};
+
+function serviceUrl(service, value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && !url.username && !url.password && !url.port &&
+        services[service].includes(url.hostname)) return url.href;
+  } catch {
+    // A partial address is common while editing.
+  }
+  return "";
+}
+
+function refreshLinks(fillEditor = false) {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(linksKey)); } catch { saved = null; }
+  for (const service of Object.keys(services)) {
+    const url = serviceUrl(service, saved?.[service]);
+    const link = byId(service + "-link");
+    if (url) link.href = url;
+    else link.removeAttribute("href");
+    link.hidden = !url;
+    byId(service + "-pending").hidden = Boolean(url);
+    if (fillEditor) editor.elements.namedItem(service).value = url;
+  }
+}
+
+function checkedField(service) {
+  const field = editor.elements.namedItem(service);
+  const value = field.value.trim();
+  const url = serviceUrl(service, value);
+  field.setCustomValidity(value && !url ? "Usa un enlace HTTPS de " + services[service].join(" o ") + "." : "");
+  return { field, url };
+}
+
+editor.addEventListener("input", (event) => {
+  event.target.setCustomValidity("");
+  byId("links-status").textContent = "";
+});
+for (const button of editor.querySelectorAll("[data-preview]")) {
+  button.addEventListener("click", () => {
+    const { field, url } = checkedField(button.dataset.preview);
+    if (!field.value.trim()) field.setCustomValidity("Introduce primero un enlace de prueba.");
+    if (!field.reportValidity()) {
+      field.setCustomValidity("");
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+}
+
+handleForm(editor, () => {
+  const saved = {};
+  for (const service of Object.keys(services)) {
+    const { field, url } = checkedField(service);
+    if (!field.reportValidity()) return;
+    if (url) saved[service] = url;
+  }
+  try {
+    localStorage.setItem(linksKey, JSON.stringify(saved));
+    refreshLinks(true);
+    byId("links-status").textContent = "Enlaces guardados en este navegador.";
+  } catch {
+    byId("links-status").textContent = "El navegador no ha podido guardar los enlaces.";
+  }
+});
+window.addEventListener("storage", (event) => {
+  if (event.key === linksKey || event.key === null) refreshLinks();
+});
+refreshLinks();
