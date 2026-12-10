@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Laura y Javi//Boda//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:boda-20270918@laura-y-javi-boda-2027.fancybull35.chatgpt.site
+DTSTAMP:20261210T000000Z
+DTSTART;VALUE=DATE:20270918
+DTEND;VALUE=DATE:20270919
+SUMMARY:Boda de Laura y Javi (demo)
+LOCATION:Sabinares del Arlanza\, Puentedura (Burgos)
+DESCRIPTION:Programa provisional. Horarios pendientes de confirmar.
+URL:https://laura-y-javi-boda-2027.fancybull35.chatgpt.site/
+END:VEVENT
+END:VCALENDAR
