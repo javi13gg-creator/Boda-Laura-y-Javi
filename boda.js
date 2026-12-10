@@ -1,0 +1,225 @@
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const storageKey = "laura-javi-demo-v1";
+const guests = new Map([["DEMO-01", "Invitación ficticia 1"], ["DEMO-02", "Invitación ficticia 2"]]);
+const categories = [
+  { key: "confirmaciones", title: "Confirmaciones", columns: ["Invitación", "Respuesta", "Fecha UTC"] },
+  { key: "musica", title: "Propuestas musicales", columns: ["Invitación", "Canción y artista", "Fecha UTC"] },
+  { key: "firmas", title: "Libro de firmas", columns: ["Invitación", "Dedicatoria", "Fecha UTC"] },
+];
+
+let guestCode = null;
+const login = byId("login");
+const guest = byId("guest");
+const rsvp = byId("rsvp");
+const music = byId("music");
+const book = byId("book");
+const adminLogin = byId("admin-login");
+const dashboard = byId("dashboard");
+
+function readActivity() {
+  const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
+  return Object.fromEntries(categories.map(({ key }) => [key, saved[key] ?? []]));
+}
+
+function readableActivity() {
+  try {
+    return readActivity();
+  } catch {
+    return null;
+  }
+}
+
+function handleForm(form, callback) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    callback(new FormData(form));
+  });
+}
+
+function updateGuest() {
+  const signedIn = guestCode !== null;
+  login.hidden = signedIn;
+  guest.hidden = !signedIn;
+  music.hidden = !signedIn;
+  book.hidden = !signedIn;
+  if (signedIn) {
+    byId("guest-title").textContent = guests.get(guestCode);
+    const previous = readableActivity()?.confirmaciones.find(([code]) => code === guestCode);
+    rsvp.elements.namedItem("answer").value = previous?.[1] ?? "";
+    byId("guest-title").focus();
+  } else {
+    login.reset();
+    music.reset();
+    book.reset();
+    for (const id of ["login-status", "rsvp-status", "music-status", "book-status"]) {
+      byId(id).textContent = "";
+    }
+    login.elements.namedItem("code").focus();
+  }
+}
+
+handleForm(login, (fields) => {
+  const code = fields.get("code").trim().toUpperCase();
+  if (!guests.has(code)) {
+    byId("login-status").textContent = "Código de prueba incorrecto. Prueba DEMO-01 o DEMO-02.";
+    return;
+  }
+  guestCode = code;
+  updateGuest();
+});
+
+byId("logout").addEventListener("click", () => {
+  guestCode = null;
+  updateGuest();
+});
+
+function saveEntry(key, value, status, message) {
+  if (!guestCode) return false;
+  if (!value) {
+    status.textContent = "Escribe un texto de prueba antes de guardar.";
+    return false;
+  }
+
+  try {
+    const activity = readActivity();
+    if (key === "confirmaciones") {
+      activity[key] = activity[key].filter(([code]) => code !== guestCode);
+    }
+    activity[key].push([guestCode, value, new Date().toISOString()]);
+    localStorage.setItem(storageKey, JSON.stringify(activity));
+  } catch {
+    status.textContent = "No se pudo guardar. Comprueba que el navegador permita el almacenamiento local.";
+    return false;
+  }
+
+  status.textContent = message;
+  renderEntries();
+  if (!dashboard.hidden) renderReports();
+  return true;
+}
+
+handleForm(rsvp, (fields) => {
+  saveEntry("confirmaciones", fields.get("answer"), byId("rsvp-status"), "Confirmación de prueba guardada.");
+});
+handleForm(music, (fields) => {
+  if (saveEntry("musica", fields.get("song").trim(), byId("music-status"), "Propuesta de prueba guardada.")) {
+    music.reset();
+  }
+});
+handleForm(book, (fields) => {
+  if (saveEntry("firmas", fields.get("note").trim(), byId("book-status"), "Dedicatoria de prueba guardada.")) {
+    book.reset();
+  }
+});
+
+function renderEntries() {
+  const signatures = readableActivity()?.firmas ?? [];
+  const entries = byId("entries");
+  byId("book-empty").hidden = signatures.length > 0;
+  entries.replaceChildren();
+  for (const [code, note] of signatures.slice().reverse()) {
+    const item = document.createElement("li");
+    item.className = "entry";
+    item.textContent = guests.get(code) + " · " + note;
+    entries.append(item);
+  }
+}
+
+function csvCell(value) {
+  const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+function downloadReport(key, columns, rows) {
+  const csv = [columns, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+  const file = new Blob(["\uFEFF", csv, "\r\n"], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "boda-demo-" + key + ".csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderReports() {
+  const reports = byId("reports");
+  reports.replaceChildren();
+  const activity = readableActivity();
+  if (!activity) {
+    reports.textContent = "No se pudo leer el almacenamiento local.";
+    return;
+  }
+
+  for (const { key, title, columns } of categories) {
+    const rows = activity[key];
+    const card = document.createElement("article");
+    card.className = "card";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const count = document.createElement("p");
+    count.textContent = rows.length + (rows.length === 1 ? " registro de prueba" : " registros de prueba");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Descargar CSV · " + title;
+    button.addEventListener("click", () => downloadReport(key, columns, rows));
+    card.append(heading, count, button);
+
+    if (rows.length) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Ver registros";
+      const tableScroll = document.createElement("div");
+      tableScroll.className = "table-scroll";
+      const table = document.createElement("table");
+      table.setAttribute("aria-label", title);
+      const header = table.createTHead().insertRow();
+      for (const column of columns) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = column;
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      for (const row of rows) {
+        const cells = body.insertRow();
+        for (const value of row) cells.insertCell().textContent = value;
+      }
+      tableScroll.append(table);
+      details.append(summary, tableScroll);
+      card.append(details);
+    }
+    reports.append(card);
+  }
+}
+
+handleForm(adminLogin, (fields) => {
+  if (fields.get("code").trim().toUpperCase() !== "ADMIN-DEMO") {
+    byId("admin-status").textContent = "Código de prueba incorrecto. Prueba ADMIN-DEMO.";
+    return;
+  }
+  adminLogin.hidden = true;
+  dashboard.hidden = false;
+  renderReports();
+  byId("admin-logout").focus();
+});
+
+byId("admin-logout").addEventListener("click", () => {
+  dashboard.hidden = true;
+  byId("reports").replaceChildren();
+  adminLogin.hidden = false;
+  adminLogin.reset();
+  byId("admin-status").textContent = "";
+  adminLogin.elements.namedItem("code").focus();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== storageKey && event.key !== null) return;
+  renderEntries();
+  if (!dashboard.hidden) renderReports();
+});
+
+renderEntries();
