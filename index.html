@@ -76,7 +76,11 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 <form id="login" class="card"><label>Código de invitación<input name="code" required maxlength="20" autocomplete="off" placeholder="DEMO-01"></label><button>Entrar en mi invitación</button><p class="status" id="login-status" role="status"></p></form>
 <div id="guest" class="card" hidden>
 <h3 id="guest-title" tabindex="-1"></h3><p>Tu respuesta se puede cambiar en cualquier momento en esta demo.</p>
-<form id="rsvp"><label>¿Podrás venir?<select name="answer" required><option value="">Elige una opción</option><option>Sí, asistiré</option><option>No podré asistir</option></select></label><button>Guardar confirmación</button><p class="status" id="rsvp-status" role="status"></p></form>
+<form id="rsvp"><label>¿Podrás venir?<select name="answer" required><option value="">Elige una opción</option><option>Sí, asistiré</option><option>No podré asistir</option></select></label>
+<fieldset id="bus-choices" hidden disabled><legend>Transporte · Una plaza por invitación</legend>
+<label>¿Usarás el autobús de ida?<select name="outbound" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select></label>
+<label>¿Cómo volverás?<select name="inbound" required><option value="">Elige una opción</option><option value="00:00">Autobús de las 00:00</option><option value="03:00">Autobús de las 03:00</option><option>Sin autobús</option></select></label></fieldset>
+<button>Guardar confirmación</button><p class="status" id="rsvp-status" role="status"></p></form>
 <p><button id="logout" type="button">Salir de la invitación</button></p>
 </div>
 </section>

@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const storageKey = "laura-javi-demo-v1";
 const guests = new Map([["DEMO-01", "Invitación ficticia 1"], ["DEMO-02", "Invitación ficticia 2"]]);
 const categories = [
-  { key: "confirmaciones", title: "Confirmaciones", columns: ["Invitación", "Respuesta", "Fecha UTC"] },
+  { key: "confirmaciones", title: "Confirmaciones", columns: ["Invitación", "Respuesta", "Fecha UTC", "Autobús de ida", "Vuelta"] },
   { key: "musica", title: "Propuestas musicales", columns: ["Invitación", "Canción y artista", "Fecha UTC"] },
   { key: "firmas", title: "Libro de firmas", columns: ["Invitación", "Dedicatoria", "Fecha UTC"] },
 ];
@@ -38,6 +38,14 @@ function handleForm(form, callback) {
   });
 }
 
+const attending = "Sí, asistiré";
+function toggleTransport() {
+  const active = rsvp.elements.namedItem("answer").value === attending;
+  byId("bus-choices").disabled = !active;
+  byId("bus-choices").hidden = !active;
+}
+rsvp.elements.namedItem("answer").addEventListener("change", toggleTransport);
+
 function updateGuest() {
   const signedIn = guestCode !== null;
   login.hidden = signedIn;
@@ -48,6 +56,9 @@ function updateGuest() {
     byId("guest-title").textContent = guests.get(guestCode);
     const previous = readableActivity()?.confirmaciones.find(([code]) => code === guestCode);
     rsvp.elements.namedItem("answer").value = previous?.[1] ?? "";
+    rsvp.elements.namedItem("outbound").value = previous?.[3] ?? "";
+    rsvp.elements.namedItem("inbound").value = previous?.[4] ?? "";
+    toggleTransport();
     byId("guest-title").focus();
   } else {
     login.reset();
@@ -75,7 +86,7 @@ byId("logout").addEventListener("click", () => {
   updateGuest();
 });
 
-function saveEntry(key, value, status, message) {
+function saveEntry(key, value, status, message, extra = []) {
   if (!guestCode) return false;
   if (!value) {
     status.textContent = "Escribe un texto de prueba antes de guardar.";
@@ -87,7 +98,7 @@ function saveEntry(key, value, status, message) {
     if (key === "confirmaciones") {
       activity[key] = activity[key].filter(([code]) => code !== guestCode);
     }
-    activity[key].push([guestCode, value, new Date().toISOString()]);
+    activity[key].push([guestCode, value, new Date().toISOString(), ...extra]);
     localStorage.setItem(storageKey, JSON.stringify(activity));
   } catch {
     status.textContent = "No se pudo guardar. Comprueba que el navegador permita el almacenamiento local.";
@@ -101,7 +112,9 @@ function saveEntry(key, value, status, message) {
 }
 
 handleForm(rsvp, (fields) => {
-  saveEntry("confirmaciones", fields.get("answer"), byId("rsvp-status"), "Confirmación de prueba guardada.");
+  const answer = fields.get("answer");
+  const choices = answer === attending ? [fields.get("outbound"), fields.get("inbound")] : ["", ""];
+  saveEntry("confirmaciones", answer, byId("rsvp-status"), "Confirmación de prueba guardada.", choices);
 });
 handleForm(music, (fields) => {
   if (saveEntry("musica", fields.get("song").trim(), byId("music-status"), "Propuesta de prueba guardada.")) {
@@ -154,7 +167,18 @@ function renderReports() {
     return;
   }
 
-  for (const { key, title, columns } of categories) {
+  const confirmed = activity.confirmaciones.filter((row) => row[1] === attending);
+  const trips = [["Ida", 3, "Sí"], ["Vuelta 00:00", 4, "00:00"], ["Vuelta 03:00", 4, "03:00"]];
+  activity.autobuses = trips.map(([label, index, choice]) => [
+    label, String(confirmed.filter((row) => row[index] === choice).length)
+  ]);
+  activity.confirmaciones = activity.confirmaciones.map(([code, answer, date, outbound, inbound]) => [
+    code, answer, date,
+    answer === attending ? outbound || "Pendiente" : "No procede",
+    answer === attending ? inbound || "Pendiente" : "No procede"
+  ]);
+  const busReport = { key: "autobuses", title: "Plazas de autobús", columns: ["Trayecto", "Personas"] };
+  for (const { key, title, columns } of [busReport, ...categories]) {
     const rows = activity[key];
     const card = document.createElement("article");
     card.className = "card";
@@ -162,6 +186,7 @@ function renderReports() {
     heading.textContent = title;
     const count = document.createElement("p");
     count.textContent = rows.length + (rows.length === 1 ? " registro de prueba" : " registros de prueba");
+    if (key === "autobuses") count.textContent = "Personas con asistencia confirmada en este navegador.";
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Descargar CSV · " + title;
@@ -190,6 +215,7 @@ function renderReports() {
       }
       tableScroll.append(table);
       details.append(summary, tableScroll);
+      details.open = key === "autobuses";
       card.append(details);
     }
     reports.append(card);
