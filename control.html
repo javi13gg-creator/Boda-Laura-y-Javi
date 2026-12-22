@@ -7,41 +7,15 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Laura &amp; Javi · Panel de control</title>
-<style>
-:root{color-scheme:light;--paper:#fbf8f0;--ink:#29352c;--green:#25392e;--gold:#e4cc9b;--line:#cfc6b2;--serif:Georgia,serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
-a{color:inherit;text-underline-offset:.25em}button,input,select,textarea{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #aa7831;outline-offset:4px}
-[hidden]{display:none!important}.wrap{width:min(68rem,calc(100% - 2rem));margin-inline:auto}
-header{border-bottom:1px solid var(--line)}nav{display:flex;align-items:center;justify-content:space-between;gap:.8rem 2rem;flex-wrap:wrap;padding-block:1rem}nav a{text-decoration:none}nav a:hover{text-decoration:underline}.brand{font:1.55rem var(--serif)}.links{display:flex;gap:.45rem 1.4rem;flex-wrap:wrap;font-size:.88rem}
-.hero{background:radial-gradient(ellipse at 50% 20%,#46604b,transparent 70%),var(--green);color:var(--paper);text-align:center;padding:clamp(4rem,11vw,9rem) 1rem;border-bottom:5px solid var(--gold)}
-.hero-inner{max-width:60rem;margin:auto;padding:2rem 0;border-block:1px solid #bcae8c80}.eyebrow{letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;font-weight:650}.hero .eyebrow,.hero em{color:var(--gold)}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}h1{font-size:clamp(3rem,10vw,8.75rem);letter-spacing:-.06em;margin:.2em 0}h1 em{font-size:.77em;font-weight:400}h2{font-size:clamp(2rem,5vw,3.8rem)}h3{font-size:1.65rem}
-.button,button{display:inline-block;background:var(--green);color:white;border:1px solid var(--green);padding:.65rem 1rem;border-radius:.2rem;text-decoration:none}.button:hover,button:hover{background:#405b47}.hero .button{background:var(--gold);color:var(--green);margin-top:.7rem}.hero .button:hover{background:#f4dfb8}
-section.wrap{padding-block:clamp(2.5rem,7vw,5rem)}section.wrap+section.wrap{border-top:1px solid var(--line)}.demo{padding:.75rem 1rem;background:#eee6d4;border-left:3px solid #a87b42}.columns,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.card{padding:1.35rem;border:1px solid var(--line);border-radius:.3rem;background:#fffdf7}.card p:last-child{margin-bottom:0}
-.program{padding:0;list-style:none;margin:1.5rem 0 0}.program li{padding:.75rem 0;border-top:1px solid var(--line)}.program strong{font-family:var(--serif);font-size:1.24rem;font-weight:400}
-form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;font-weight:600}input,select,textarea{min-width:0;width:100%;border:1px solid #877f6f;border-radius:.2rem;background:#fff;color:var(--ink);padding:.55rem .65rem}textarea{resize:vertical}form button{justify-self:start}form p{margin:0}summary{cursor:pointer;width:fit-content;font-weight:650}.status{font-weight:600}.status:empty{display:none}.entry{overflow-wrap:anywhere;white-space:pre-wrap}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.5rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}footer{background:var(--green);color:var(--paper);padding:1.4rem 0}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem}
-@media(max-width:34rem){nav{justify-content:center}.links{justify-content:center}.hero-inner{padding-block:1.3rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-[hidden]{display:none!important}#people p{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:.75rem;overflow-wrap:anywhere}#people button{padding:.45rem .7rem}#people span{flex:1 1 12rem}#dashboard{display:grid;gap:1rem}.card{min-width:0}fieldset{min-width:0}#songs{overflow-wrap:anywhere}
-#saludo{font:italic clamp(1.7rem,4vw,2.8rem) var(--serif);margin:1rem auto .5rem;color:var(--gold);overflow-wrap:anywhere}
-#saludo+div{max-width:34rem;margin:auto}#saludo+div p{margin:.5rem 0 1.6rem}
-#guest-title,#revision{overflow-wrap:anywhere}#revision{max-height:14rem;overflow:auto}
-#list,#lote{margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
-#list summary,#lote summary{margin-bottom:1rem}#people button+button{background:transparent;color:var(--green);border:1px solid var(--green)}
-#people button:last-child{border:0;text-decoration:underline}#people p{padding-bottom:.5rem}
-#filtros{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end}#filtros label{flex:1 1 11rem}
-#aviso-ejemplo{color:var(--paper);font-weight:bold}#people span{overflow-wrap:anywhere}
-
-#publico{max-width:29rem;margin:10vh auto;padding:1rem}
-#control{margin-top:1.75rem}#control button{width:100%}
-</style>
-<script type="module" src="./control.js?v=1"></script>
+<link rel="stylesheet" href="./panel.css?v=2">
+<script type="module" src="./control.js?v=2"></script>
 </head>
 <body>
-<header id="inicio"><nav class="wrap"><a class="brand" href="./">L &amp; J</a><a href="./">Ver la invitación</a></nav></header>
-<main id="publico">
-<p class="eyebrow">Laura &amp; Javi · 18.09.2027</p>
-<h2>Panel de control</h2>
-<form id="control" method="post" class="card">
+<header id="inicio" class="sky"><nav class="wrap"><a class="brand" href="./">Laura <i>&amp;</i> Javi</a><a href="./">Ver la invitación ↗</a></nav></header>
+<main id="publico" class="card">
+<p class="eyebrow">Acceso privado · 18.09.2027</p>
+<h1>Panel de control</h1>
+<form id="control" method="post">
 <label>Clave de administración<input type="password" name="clave" required autocomplete="off" maxlength="64"></label>
 <button>Entrar al panel</button>
 <p id="estado-acceso" role="status"></p></form></main>
