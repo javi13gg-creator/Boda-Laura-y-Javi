@@ -155,13 +155,13 @@ for (const button of editor.querySelectorAll("[data-preview]")) {
 }
 
 
-const api = 'PROJECT_URL/rest/v1/rpc/invitacion';
-const publicKey = 'PUBLISHABLE_KEY';
+const api = 'https://ltxogmkizxxuopxhyqqm.supabase.co/rest/v1/rpc/invitacion';
+const publicKey = 'sb_publishable_i6ZQbY-dVAfX6HmiHGVvcg_CeSNR19f';
 let adminCode = null;
 async function request(accion, clave, datos = {}) {
   const res = await fetch(api, {
     method: 'POST', headers: {apikey: publicKey, 'Content-Type': 'application/json'},
-    body: JSON.stringify({accion, clave, datos}), signal: AbortSignal.timeout(20000)
+    body: JSON.stringify({accion, clave, datos}), signal: AbortSignal.timeout?.(20000)
   });
   const result = await res.json();
   if (!res.ok) {
@@ -213,7 +213,7 @@ bind(login, 'login-status', async ({code}) => {
   refreshLinks(data.links);
   byId('guest-title').focus();
 });
-function exit() { location.replace(location.pathname + '?salir=' + Date.now() + '#invitacion'); }
+function exit() { history.replaceState(null,'',location.pathname); location.reload(); }
 byId('logout').onclick = byId('admin-logout').onclick = exit;
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 bind(rsvp,'rsvp-status',async fields => {
