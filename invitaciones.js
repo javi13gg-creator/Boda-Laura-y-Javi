@@ -159,12 +159,14 @@ const api = 'https://ltxogmkizxxuopxhyqqm.supabase.co/rest/v1/rpc/invitacion';
 const publicKey = 'sb_publishable_i6ZQbY-dVAfX6HmiHGVvcg_CeSNR19f';
 let adminCode = null;
 async function request(accion, clave, datos = {}) {
+  if (preview && ['rsvp','music','book'].includes(accion)) throw new Error('Vista previa · No se ha guardado ningún dato.');
   const res = await fetch(api, {
     method: 'POST', headers: {apikey: publicKey, 'Content-Type': 'application/json'},
     body: JSON.stringify({accion, clave, datos}), signal: AbortSignal.timeout?.(20000)
   });
   const result = await res.json();
   if (!res.ok) {
+    if (result.code === '23505') throw new Error('Nombre repetido. No se ha creado ninguna invitación. Actualiza el panel y revisa los nombres.');
     if (result.code === '42501') throw new Error('Código incorrecto o caducado.');
     if (result.code === 'P0001') throw new Error('Has alcanzado el límite de aportaciones.');
     throw new Error('No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.');
@@ -198,21 +200,37 @@ function showPosts(posts) {
   byId('book-empty').hidden = !!byId('entries').childElementCount;
 }
 bind(login, 'login-status', async ({code}) => {
-  const data = await request('guest',code.trim());
-  guestCode = code.trim();
+  const token = code.trim().split('#inv=').pop();
+  let data;
+  try { data = await request('guest',token); }
+  catch (error) {
+    login.elements.namedItem('code').value = '';
+    login.elements.namedItem('code').focus();
+    throw error;
+  }
+  guestCode = token;
+  showGuest(data, fromLink);
+});
+function greeting(g) { return g.saludo || g.nombre; }
+function showGuest(data, automatic) {
   login.reset();
   login.hidden = true;
   guest.hidden = music.hidden = book.hidden = false;
   const g = data.guest;
-  byId('guest-title').textContent = '¡Hola, ' + g.nombre + '!';
+  byId('instrucciones').hidden = true;
+  byId('saludo').hidden = byId('bienvenida').hidden = false;
+  byId('saludo').textContent = '¡Hola, ' + greeting(g) + '!';
+  byId('abrir').textContent = g.respuesta ? 'Revisar mi respuesta' : 'Confirmar asistencia';
+  byId('guest-title').textContent = greeting(g) + ', ¿contamos contigo?';
   for (const [key,value] of Object.entries({answer:g.respuesta,outbound:g.ida,inbound:g.vuelta,diet:g.dieta})) {
     rsvp.elements.namedItem(key).value = value || '';
   }
   toggleTransport();
   showPosts(data.posts);
   refreshLinks(data.links);
-  byId('guest-title').focus();
-});
+  if (!automatic) byId('guest-title').focus();
+  fromLink = false;
+}
 function exit() { history.replaceState(null,'',location.pathname); location.reload(); }
 byId('logout').onclick = byId('admin-logout').onclick = exit;
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
@@ -220,6 +238,7 @@ bind(rsvp,'rsvp-status',async fields => {
   if (fields.answer !== attending) fields = {answer:fields.answer};
   await request('rsvp',guestCode,fields);
   if (fields.answer !== attending) rsvp.elements.diet.value = '';
+  byId('abrir').textContent = 'Revisar mi respuesta';
   return 'Respuesta guardada. Puedes volver a cambiarla con tu enlace.';
 });
 for (const form of [book,music]) {
@@ -233,32 +252,12 @@ for (const form of [book,music]) {
   });
 }
 function renderPanel({guests, posts, links}, fill = false) {
-  const people = byId('people');
-  people.replaceChildren();
+  currentGuests = guests;
+  renderPeople();
+  review();
   const yes = guests.filter(g=>g.respuesta===attending).length;
   const pending = guests.filter(g=>!g.respuesta).length;
   byId('totals').textContent = guests.length+' invitados · '+yes+' confirmados · '+(guests.length-yes-pending)+' bajas · '+pending+' pendientes';
-  for (const g of guests) {
-    const row = document.createElement('p');
-    const label = document.createElement('span');
-    label.textContent = g.nombre+' · '+(g.respuesta || 'Pendiente');
-    const copy = document.createElement('button');
-    copy.textContent = 'Copiar enlace';
-    copy.onclick = async () => {
-      const url = location.origin+location.pathname+'#inv='+g.codigo;
-      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copiado'; }
-      catch { prompt('Copia este enlace personal',url); }
-    };
-    const rotate = document.createElement('button');
-    rotate.textContent = 'Renovar';
-    rotate.onclick = () => {
-      if (confirm('¿Invalidar el enlace anterior de '+g.nombre+'? Se conservarán sus respuestas.')) {
-        updatePanel('rotate',{id:g.id},'Enlace renovado.');
-      }
-    };
-    row.append(label,copy,rotate);
-    people.append(row);
-  }
   const contributions = type => posts.filter(p=>p[1]===type).map(([name,,value,date])=>[name,value,date]);
   renderReports({
     confirmaciones:guests.map(g=>[g.nombre,g.respuesta||'Pendiente',g.fecha||'',g.ida||'',g.vuelta||'',g.dieta||'']),
@@ -284,9 +283,9 @@ async function updatePanel(action,params,message) {
   } catch { status.textContent = 'No se pudo actualizar. Vuelve a abrir el panel.'; }
 }
 byId('reload').onclick = () => updatePanel('admin',{},'Panel actualizado.');
-bind(byId('new-guest'),'panel-status',async ({name})=>{
+bind(byId('new-guest'),'panel-status',async ({name,alias})=>{
   if (!name.trim()) return 'Escribe el nombre del invitado.';
-  renderPanel(await request('create',adminCode,{name:name.trim()}));
+  renderPanel(await request('create',adminCode,{name:name.trim(),alias:alias?.trim()}));
   byId('new-guest').reset();
   byId('list').open = true;
   return 'Invitación creada para '+name+'. Copia su enlace personal en la lista.';
@@ -301,9 +300,115 @@ bind(editor,'links-status',async ()=>{
   renderPanel(await request('links',adminCode,links),true);
   return 'Enlaces guardados para los invitados.';
 });
-if (location.hash.startsWith('#inv=')) {
+let currentGuests = [];
+const normalize = s => String(s || '').trim().replace(/\s+/g,' ').toLowerCase();
+const personalUrl = g => location.origin+location.pathname+'#inv='+g.codigo;
+function renderPeople() {
+  const people = byId('people');
+  people.replaceChildren();
+  const search = normalize(byId('buscar').value);
+  const state = byId('estado').value;
+  const filtered = currentGuests.filter(g => normalize(g.nombre+' '+greeting(g)).includes(search) &&
+    (!state || state === (g.respuesta || 'Pendiente')));
+  if (!filtered.length) people.textContent = 'No hay invitados que mostrar.';
+  byId('exportar').disabled = !filtered.length;
+  byId('exportar').onclick = () => {
+    if (confirm('El archivo incluirá '+filtered.length+' enlaces personales de los invitados visibles. Guárdalo de forma privada.')) {
+      downloadReport('enlaces',['Nombre','Saludo','Respuesta','Enlace personal'],
+        filtered.map(g=>[g.nombre,greeting(g),g.respuesta || 'Pendiente',personalUrl(g)]));
+    }
+  };
+  for (const g of filtered) {
+    const row = document.createElement('p');
+    const label = document.createElement('span');
+    label.textContent = g.nombre+' · '+(g.respuesta || 'Pendiente');
+    const copy = document.createElement('button');
+    copy.textContent = 'Copiar enlace';
+    copy.onclick = async () => {
+      const url = personalUrl(g);
+      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copiado'; }
+      catch { prompt('Copia este enlace personal',url); }
+    };
+    const rotate = document.createElement('button');
+    rotate.textContent = 'Renovar';
+    rotate.onclick = () => {
+      if (confirm('¿Invalidar el enlace anterior de '+g.nombre+'? Se conservarán sus respuestas.')) {
+        updatePanel('rotate',{id:g.id},'Enlace renovado.');
+      }
+    };
+    const message = document.createElement('button');
+    message.textContent = 'Copiar mensaje';
+    message.onclick = async () => {
+      const body = '¡Hola, '+greeting(g)+'! 💛 El 18 de septiembre de 2027 nos casamos y nos encantaría celebrarlo contigo en Sabinares del Arlanza.\n\nAquí tienes tu invitación personal para confirmar asistencia y elegir autobús. Guarda el enlace para cambiar tu respuesta y no lo reenvíes.\n\n'+personalUrl(g)+'\n\nUn abrazo, Laura y Javi';
+      try { await navigator.clipboard.writeText(body); message.textContent = 'Mensaje copiado'; }
+      catch { prompt('Copia el mensaje personal',body); }
+    };
+    row.append(label,copy,message,rotate);
+    people.append(row);
+  }
+}
+byId('buscar').addEventListener('input',renderPeople);
+byId('estado').addEventListener('change',renderPeople);
+function review() {
+  const seen = new Set(currentGuests.map(g=>normalize(g.nombre)));
+  const rows = (byId('names').value || '').split(/\r?\n/).filter(line=>line.trim());
+  const list = byId('revision');
+  list.replaceChildren();
+  const batch = [];
+  let errors = 0;
+  for (const line of rows.slice(0,300)) {
+    const [name,alias='',...extra] = line.split(/[\t;]/).map(v=>v.trim().replace(/\s+/g,' '));
+    const key = normalize(name);
+    let issue = '';
+    if (!name || name.length>90 || alias.length>60 || extra.length) issue = 'Revisa las columnas o la longitud';
+    else if (seen.has(key)) issue = 'Nombre repetido';
+    seen.add(key);
+    if (issue) errors++;
+    const li = document.createElement('li');
+    li.textContent = name+' · '+(issue || '¡Hola, '+(alias||name)+'!');
+    if (issue) li.style.color = '#932f21';
+    list.append(li);
+    batch.push({name,alias});
+  }
+  byId('resumen').textContent = rows.length>300 ? 'Máximo 300 personas por lote.' :
+    errors ? errors+' filas por corregir antes de crear los enlaces.' : rows.length+' invitaciones listas. No se enviará ningún mensaje.';
+  const invalid = errors>0 || !rows.length || rows.length>300;
+  byId('crear-lote').disabled = invalid;
+  return invalid ? [] : batch;
+}
+byId('names').addEventListener('input',()=>{byId('batch-status').textContent='';review();});
+byId('batch').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const field = byId('names');
+  if (field.disabled) return;
+  const rows = review();
+  if (!rows.length || !confirm('¿Crear '+rows.length+' invitaciones personales?')) return;
+  field.disabled = byId('crear-lote').disabled = true;
+  const status = byId('batch-status');
+  status.textContent = 'Creando enlaces…';
+  try {
+    const data = await request('batch',adminCode,rows);
+    field.value = byId('buscar').value = byId('estado').value = '';
+    renderPanel(data);
+    byId('list').open = true;
+    status.textContent = rows.length+' invitaciones creadas. Ya puedes copiar los mensajes.';
+  } catch (error) {
+    status.textContent = error.constructor===Error ? error.message : 'Actualiza el panel para comprobar si se guardaron los enlaces.';
+  } finally {field.disabled=false;review();}
+});
+let fromLink = location.hash.startsWith('#inv=');
+const preview = location.hash === '#ejemplo';
+if (preview) {
+  byId('aviso-ejemplo').hidden = false;
+  showGuest({guest:{nombre:'Daniel',saludo:'Dani'},posts:[],links:{}},true);
+  byId('guest-title').textContent = 'Dani · Vista previa sin guardado';
+  byId('administracion').hidden = true;
+  byId('rsvp-status').textContent = 'Vista previa · No introduzcas datos reales.';
+} else if (fromLink) {
   const code = location.hash.slice(5);
-  history.replaceState(null,'',location.pathname+'#invitacion');
-  login.elements.code.value = code;
+  history.replaceState(null,'',location.pathname);
+  login.elements.namedItem('code').value = code;
   login.requestSubmit();
 }
+
+window.addEventListener('hashchange',()=>{ if (location.hash.startsWith('#inv=') || location.hash==='#ejemplo') location.reload(); });
