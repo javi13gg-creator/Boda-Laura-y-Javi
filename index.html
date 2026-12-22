@@ -35,10 +35,10 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 #filtros{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end}#filtros label{flex:1 1 11rem}
 #aviso-ejemplo{color:var(--paper);font-weight:bold}#people span{overflow-wrap:anywhere}
 </style>
-<script defer src="./invitaciones.js?v=4"></script>
+<script type="module" src="./invitaciones.js?v=5"></script>
 </head>
 <body>
-<header id="inicio"><nav class="wrap" aria-label="Navegación principal"><a class="brand" href="#inicio">L &amp; J</a><div class="links"><a href="#celebracion">Celebración</a><a href="#invitacion">Invitación</a><a href="#participa">Participa</a></div></nav></header>
+<header id="inicio"><nav class="wrap" aria-label="Navegación principal"><a class="brand" href="#inicio">L &amp; J</a><div class="links"><a href="#celebracion">Celebración</a><a id="nav-inv" hidden href="#invitacion">Invitación</a><a id="nav-part" hidden href="#participa">Participa</a></div></nav></header>
 <main id="publico">
 <div class="hero"><div class="hero-inner">
 <p class="eyebrow">Nos casamos</p>
@@ -46,7 +46,8 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 <p><time datetime="2027-09-18">Sábado, 18 de septiembre de 2027</time><br>Sabinares del Arlanza</p>
 <p id="aviso-ejemplo" hidden>Vista previa · Las respuestas no se guardan</p>
 <p id="saludo" hidden></p><div id="bienvenida" hidden><p>Nos hace mucha ilusión que formes parte de este día. ¿Nos acompañas?</p></div>
-<a id="abrir" class="button" href="#invitacion">Abrir mi invitación</a>
+<a id="abrir" class="button" href="#celebracion">Ver la celebración</a>
+<p hidden id="aviso" role="status"></p>
 </div></div>
 <section class="wrap" id="celebracion" aria-labelledby="celebracion-titulo">
 
@@ -77,17 +78,16 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 <h4 id="autobuses">Si vienes en autobús</h4>
 <p><strong>Ida · Sábado 18.</strong> Habrá autobuses para llegar a la boda. Publicaremos aquí las paradas y la hora de salida.</p>
 <p><strong>Vuelta · Domingo 19.</strong> Los autobuses saldrán de la finca a las <time datetime="2027-09-19T00:00">00:00</time> (medianoche) y a las <time datetime="2027-09-19T03:00">03:00</time>.</p></article>
-<article class="card" id="compartir"><h3>Una invitación para compartir</h3>
+<article class="card" id="compartir"><h3>Nuestra invitación</h3>
 <p><img src="./invitacion.png" width="720" height="960" loading="lazy" alt="Invitación de Laura y Javi para el 18 de septiembre de 2027 en Sabinares del Arlanza" style="display:block;width:min(100%,15rem);height:auto"></p>
-<p><a class="button" href="https://wa.me/?text=%C2%A1Nos%20casamos!%20Laura%20y%20Javi%20%C2%B7%2018%20de%20septiembre%20de%202027%20%C2%B7%20Sabinares%20del%20Arlanza%2C%20Puentedura%20(Burgos).%20Nuestra%20invitaci%C3%B3n%20%C2%B7%20https%3A%2F%2Fjavi13gg-creator.github.io%2FBoda-Laura-y-Javi%2F" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a></p>
+<p><a class="button" href="https://wa.me/?text=%C2%A1Nos%20casamos!%20Laura%20y%20Javi%20%C2%B7%2018%20de%20septiembre%20de%202027%20%C2%B7%20Sabinares%20del%20Arlanza%2C%20Puentedura%20(Burgos).%20Nuestra%20invitaci%C3%B3n%20%C2%B7%20https%3A%2F%2Fjavi13gg-creator.github.io%2FBoda-Laura-y-Javi%2F" target="_blank" rel="noopener noreferrer">Compartir información pública</a></p>
 <p><a href="./invitacion.png" download="Laura-y-Javi-invitacion.png">Descargar la tarjeta para adjuntarla</a></p></article>
 </section>
-<section class="wrap" id="invitacion" aria-labelledby="invitacion-titulo">
+<section class="wrap" id="invitacion" hidden aria-labelledby="invitacion-titulo">
 <h2 id="invitacion-titulo">Tu invitación</h2>
-<p id="instrucciones">Usa el enlace personal que te hemos enviado o pega tu código. Guárdalo para poder cambiar tu respuesta y no lo compartas.</p>
-<form method="post" id="login" class="card"><label>Código de invitación<input name="code" required maxlength="250" type="password" autocomplete="off"></label><button>Entrar en mi invitación</button><p class="status" id="login-status" role="status"></p></form>
+
 <div id="guest" class="card" hidden>
-<h3 id="guest-title" tabindex="-1"></h3><p>Tu respuesta se puede cambiar en cualquier momento.</p>
+<h3 id="guest-title" tabindex="-1"></h3><p>Guarda el enlace que te hemos enviado para cambiar tu respuesta. Es personal, no lo reenvíes.</p>
 <form method="post" id="rsvp"><label>¿Podrás venir?<select name="answer" required><option value="">Elige una opción</option><option>Sí, asistiré</option><option>No podré asistir</option></select></label>
 <fieldset id="bus-choices" hidden disabled><legend>Transporte · Una plaza por invitación</legend>
 <label>¿Usarás el autobús de ida?<select name="outbound" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select></label>
@@ -97,8 +97,8 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 <p><button id="logout" type="button">Salir de la invitación</button></p>
 </div>
 </section>
-<section class="wrap" id="participa" aria-labelledby="participa-titulo">
-<h2 id="participa-titulo">Participa</h2><p><a href="#invitacion">Abre tu invitación</a> para proponer canciones y dejarnos una dedicatoria privada.</p>
+<section class="wrap" id="participa" hidden aria-labelledby="participa-titulo">
+<h2 id="participa-titulo">Participa</h2><p>Puedes proponer canciones y dejarnos una dedicatoria privada.</p>
 <div class="cards">
 <article class="card"><h3>Música · Spotify</h3><p id="spotify-pending">La lista colaborativa está pendiente. Ya puedes sugerir canciones.</p><p><a id="spotify-link" hidden target="_blank" rel="noopener noreferrer">Abrir la lista en Spotify ↗</a></p>
 <ul id="songs"></ul><form method="post" id="music" hidden><label>Canción y artista<input name="song" maxlength="120" required></label><button>Guardar propuesta</button><p class="status" id="music-status" role="status"></p></form></article>
