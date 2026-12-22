@@ -35,11 +35,11 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 #filtros{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end}#filtros label{flex:1 1 11rem}
 #aviso-ejemplo{color:var(--paper);font-weight:bold}#people span{overflow-wrap:anywhere}
 </style>
-<script defer src="./invitaciones.js?v=3"></script>
+<script defer src="./invitaciones.js?v=4"></script>
 </head>
 <body>
 <header id="inicio"><nav class="wrap" aria-label="Navegación principal"><a class="brand" href="#inicio">L &amp; J</a><div class="links"><a href="#celebracion">Celebración</a><a href="#invitacion">Invitación</a><a href="#participa">Participa</a></div></nav></header>
-<main>
+<main id="publico">
 <div class="hero"><div class="hero-inner">
 <p class="eyebrow">Nos casamos</p>
 <h1>Laura <em>&amp;</em> Javi</h1>
@@ -108,32 +108,9 @@ form{display:grid;align-content:start;gap:.7rem}label{display:grid;gap:.25rem;fo
 <article class="card" style="margin-top:1rem"><h3>Libro de firmas</h3><p id="book-empty">Aquí verás tus dedicatorias.</p><ul id="entries"></ul>
 <form method="post" id="book" hidden><label>Dedicatoria<textarea name="note" rows="3" maxlength="350" required></textarea></label><button>Firmar el libro</button><p class="status" id="book-status" role="status"></p></form></article>
 </section>
-<section class="wrap" id="administracion" aria-labelledby="admin-titulo">
-<h2 id="admin-titulo">Administración</h2>
-<form method="post" id="admin-login" class="card"><label>Clave de administración<input type="password" name="code" autocomplete="current-password" maxlength="36" required></label><button>Abrir panel</button><p class="status" id="admin-status" role="status"></p></form>
-<div id="dashboard" hidden><p><button id="admin-logout" type="button">Cerrar panel</button> <button type="button" id="reload">Actualizar</button></p>
-<article class="card"><h3>Invitaciones personales</h3>
-<form method="post" id="new-guest"><div class="columns"><label>Nombre y apellidos<input name="name" maxlength="90" required></label><label>Cómo le llamáis (opcional)<input name="alias" maxlength="60" placeholder="Ej. Dani"></label></div><button>Crear invitación</button></form>
-<details id="lote"><summary>Crear varias invitaciones</summary>
-<form method="post" id="batch">
-<label>Pega la lista desde Excel, sin cabeceras<textarea rows="6" id="names" required placeholder="Daniel García López&#9;Dani&#10;María José Pérez&#9;María José"></textarea></label>
-<small>Una persona por fila. Primera columna, nombre completo. Segunda columna opcional, nombre para el saludo. También puedes separarlas con punto y coma. Si dos personas se llaman igual, añade otro apellido para distinguirlas.</small>
-<p id="resumen" role="status"></p><ol id="revision"></ol>
-<button id="crear-lote" disabled>Crear invitaciones</button><p id="batch-status" role="status"></p></form></details>
-<p id="panel-status" role="status"></p><p id="totals"></p>
-<details id="list"><summary>Ver invitados y copiar enlaces</summary>
-<p>Los enlaces son personales y permiten ver y cambiar la respuesta. Comparte cada uno solo con su destinatario. «Renovar» anula el anterior.</p>
-<div id="filtros"><label>Buscar invitado<input id="buscar" type="search"></label><label>Respuesta<select id="estado"><option value="">Todas</option><option>Pendiente</option><option>Sí, asistiré</option><option>No podré asistir</option></select></label></div>
-<p><button id="exportar" type="button">Descargar enlaces privados · CSV</button></p><div id="people"></div></details></article><article class="card"><h3>Enlaces de la celebración</h3>
-<p>Los enlaces se muestran al abrir una invitación personal. Deja un campo vacío para retirar su enlace.</p>
-<form method="post" id="service-links">
-<div><label>Spotify<input type="url" name="spotify" placeholder="https://open.spotify.com/playlist/…" autocomplete="off"></label> <button type="button" data-preview="spotify">Probar Spotify</button></div>
-<div><label>Google Fotos<input type="url" name="fotos" placeholder="https://photos.app.goo.gl/…" autocomplete="off"></label> <button type="button" data-preview="fotos">Probar Google Fotos</button></div>
-<div><label>Kahoot<input type="url" name="kahoot" placeholder="https://kahoot.it/…" autocomplete="off"></label> <button type="button" data-preview="kahoot">Probar Kahoot</button></div>
-<button>Guardar enlaces</button><p role="status" id="links-status"></p></form></article>
-<div id="reports" class="cards"></div></div>
-</section>
+
 </main>
-<footer><div class="wrap"><span>Laura &amp; Javi · 18.09.2027</span><a href="#administracion">Administración</a><a href="#inicio">Volver arriba</a></div></footer>
+<footer id="pie"><div class="wrap"><span>Laura &amp; Javi · 18.09.2027</span><a href="#inicio">Volver arriba</a></div></footer>
 </body>
 </html>
+
