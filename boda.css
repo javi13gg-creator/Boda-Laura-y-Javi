@@ -1,0 +1,99 @@
+:root{--pine:#133d36;--green:#196658;--gold:#f3ce91;--line:#dfe5df;--muted:#526660;background:#f6f7f3;color:var(--pine);font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden],ul:empty,.status:empty,p:has(>a[hidden]){display:none!important}
+body,h1,h2,h3,p,ul,ol{margin:0}
+.wrap{width:min(94%,1010px);margin:auto}
+a{color:var(--green);text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c98d36;outline-offset:3px}
+header,footer{background:var(--pine);color:white}
+header{background-image:url(./paisaje.svg);background-position:right bottom;background-size:min(75%,1100px) auto;background-repeat:no-repeat}
+header nav,footer .wrap{display:flex;align-items:center;gap:clamp(10px,3vw,34px);padding-block:18px;font-size:.9rem}
+header nav{border-bottom:1px solid #ffffff36}
+header a,footer a{color:inherit;text-decoration:none}
+header nav a:hover,footer a:hover{text-decoration:underline}
+.brand{font:1.55rem Georgia,serif;margin-right:auto}
+.hero{padding-block:50px 110px;overflow-wrap:anywhere}
+.hero>*{max-width:51%}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-weight:700;font-size:.74rem;color:#90601d}
+i,.hero .eyebrow,#saludo{color:var(--gold)}
+h1,h2,h3,#saludo{font:normal 2.1rem/1.13 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(3rem,6.6vw,5.4rem);margin:7px 0 14px;letter-spacing:-.055em}
+h1 i{font-size:.8em}
+.date{font-weight:600;font-size:1.12rem}
+#saludo{margin:20px 0 4px;font-size:1.65rem;font-style:italic}
+#aviso,#aviso-ejemplo{margin-top:12px;font-size:.88rem}
+.button,button{display:inline-flex;justify-content:center;align-items:center;text-align:center;border:none;border-radius:12px;padding:12px 20px;min-height:46px;color:white;background:var(--green);cursor:pointer;font:600 .94rem/1.4 system-ui;text-decoration:none}
+.button{margin-top:18px}
+.button:hover,button:hover{background:var(--pine)}
+#abrir{background:var(--gold);color:var(--pine);padding-inline:26px}
+#abrir:hover{background:#ffe5bb}
+#abrir:after{content:'↓';margin-left:16px}
+button:disabled{opacity:.55}
+main.wrap{margin-top:-46px;padding-bottom:38px;display:grid;grid-template-columns:100%;gap:22px}
+section,article{scroll-margin-top:16px;min-width:0}
+.shortcuts,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.shortcuts a,.card{border-radius:20px;background:white;border:1px solid var(--line);box-shadow:0 6px 20px #133d3609}
+.shortcuts a{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--pine);text-decoration:none;font-weight:600;padding:22px 4px}
+.shortcuts a:hover{border-color:var(--green)}
+svg{width:46px;height:46px;padding:11px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;border-radius:15px}
+svg,.soft,.times time{background:#e2f4eb;color:#16604d}
+.shortcuts a:first-child svg,#participa article:first-child svg{background:#fff0d4;color:#905812}
+.shortcuts a:nth-child(3) svg,#autobuses svg,#participa article:nth-child(3) svg{background:#e5eff9;color:#386693}
+.shortcuts a:last-child svg,#participa article:last-child svg{background:#fce7e3;color:#a23c39}
+.soft:hover{background:#c9ebdd}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card{padding:clamp(20px,3vw,36px);overflow-wrap:anywhere}
+h2,h3{margin:9px 0 12px}
+h3{font-size:1.65rem}
+.card p:not(.eyebrow,.status),small,#participa>p{color:var(--muted)}
+.program{list-style:none;padding:0;margin:20px 0 5px;columns:2;column-gap:40px}
+.program li{display:flex;gap:14px;break-inside:avoid;padding:11px 0;border-top:1px solid var(--line);font-size:.94rem}
+.program time{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+#autobuses h3{margin:22px 0 4px;font:650 1rem system-ui;letter-spacing:0}
+.times{display:flex;gap:12px;margin:12px 0}
+.times time{border-radius:12px;padding:8px 18px;font:1.6rem Georgia,serif}
+iframe,img{border-radius:12px}
+form,fieldset,label{display:grid;gap:14px;min-width:0}
+form,#participa .grid{margin-top:18px}
+label{gap:6px;font-size:.92rem;font-weight:600}
+input,select,textarea{width:100%;min-width:0;border:1px solid #b9ccc5;border-radius:10px;background:#fafbf9;padding:12px;color:var(--pine);font:1rem system-ui}
+textarea{resize:vertical}
+fieldset{padding:16px 0 0;border:0;border-top:1px solid var(--line);margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+legend{font-size:.88rem;padding:0 12px 0 0}
+fieldset label:last-of-type,small{grid-column:1/-1}
+.status,.entry{padding:12px;background:#eef5ef;border-radius:10px}
+#logout{padding:0;background:none;color:var(--muted);text-decoration:underline;margin-top:8px;font-size:.85rem}
+#participa .card:nth-child(4){grid-area:1/2}
+ul{list-style:none;padding:0}
+.entry{margin-top:10px;white-space:pre-wrap}
+#compartir{display:flex;align-items:center;justify-content:center;gap:36px}
+#compartir p+p{margin-top:12px}
+footer .wrap{justify-content:space-between}
+@media(min-width:1500px){header{background-position:calc(50% + 430px) bottom;background-size:1100px auto;background-image:linear-gradient(to left,var(--pine),transparent 16%),url(./paisaje.svg)}}
+@media(max-width:900px){
+.shortcuts a{flex-direction:column;gap:4px;padding-block:12px;font-size:.9rem}
+.program{columns:1}
+}
+@media(max-width:720px){
+.wrap{width:92%}
+header{background-size:540px auto;background-position:right -70px bottom 8px}
+header nav{font-size:clamp(.7rem,3vw,.87rem);gap:3vw;padding-block:14px}
+.brand{font-size:1.2rem}
+.hero{padding:28px 0 156px;text-align:center}
+.hero>*{max-width:100%}
+h1{font-size:clamp(2.85rem,12.5vw,4.4rem)}
+h2{font-size:1.75rem}
+.date{font-size:1rem}
+#bienvenida{max-width:32ch;margin:auto}
+#saludo{margin-top:14px}
+.shortcuts{gap:6px}
+.shortcuts a{border-radius:14px;font-size:clamp(.66rem,2.7vw,.85rem);text-align:center;padding:10px 0}
+.shortcuts svg{width:36px;height:36px;padding:8px;border-radius:12px}
+main.wrap,.grid{gap:14px}
+.grid,fieldset{grid-template-columns:100%}
+#participa .card:nth-child(4){grid-area:auto;grid-row:2}
+#compartir{flex-direction:column;text-align:center;gap:8px}
+.card .button{width:100%}
+footer .wrap{font-size:.78rem}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
