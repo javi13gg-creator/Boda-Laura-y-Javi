@@ -4,7 +4,7 @@
 body,h1,h2,h3,p{margin:0}
 .wrap{width:min(1080px,93%);margin:auto}
 .sky{background:var(--pine) url(paisaje.svg) right bottom/auto 245px no-repeat;color:white;padding-bottom:90px}
-nav,.actions,button,.tabs,#people p{display:flex;align-items:center}
+nav,.actions,button,.tabs,#people .person{display:flex;align-items:center}
 nav{height:68px;justify-content:space-between;border-bottom:1px solid #ffffff36}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline}
@@ -58,8 +58,8 @@ p,small{color:var(--muted);font-size:.9rem}
 #refresh-status{margin-bottom:12px}
 #estado-acceso{color:#982d26}
 #people{margin-top:14px}
-#people p{gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0;margin:0}
-#people span{flex:1 1 200px;color:var(--pine);font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#people .person{gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0;margin:0}
+#people .person-label{flex:1 1 200px;color:var(--pine);font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #people small{border-radius:20px;padding:4px 10px;font-size:.8rem}
 #people button,#exportar,[data-preview]{background:white;border-color:#cdd7d2;color:var(--green)}
 #people button:last-child{border-color:transparent;color:#993f35}
@@ -89,9 +89,9 @@ th{position:sticky;top:0;background:#eff4ef}
 .card{padding:17px}
 h2,h3,#list>summary{font-size:1.4rem}
 input,select,textarea{font-size:16px}
-#people span{flex-basis:100%}
+#people .person-label{flex-basis:100%}
 #people button{padding:5px;font-size:.78rem;flex:auto}
-#people p{gap:4px}
+#people .person{gap:4px}
 .stats div{font-size:.8rem}
 strong{font-size:1.6rem}
 #inicio{height:290px;background-position:right bottom 63px;background-size:470px auto}
@@ -108,3 +108,7 @@ strong{font-size:1.6rem}
   .sky:not(#inicio){background-size:320px auto;background-position:right -55px bottom 18px}
   .stats div{padding:10px}
 }
+
+.guest-answer{flex-basis:100%;font-size:.88rem;font-weight:400;white-space:pre-wrap}
+.guest-answer[open]{background:#f5f8f6;padding:12px;border-radius:10px}
+.guest-answer div{margin-top:5px}

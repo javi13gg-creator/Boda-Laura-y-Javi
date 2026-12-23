@@ -11,8 +11,8 @@
 <meta property="og:description" content="Nuestra invitación de boda · Sabinares del Arlanza">
 <meta property="og:image" content="https://javi13gg-creator.github.io/Boda-Laura-y-Javi/invitacion.png">
 <meta property="og:url" content="https://javi13gg-creator.github.io/Boda-Laura-y-Javi/">
-<link rel="stylesheet" href="./boda.css?v=2">
-<script type="module" src="./invitaciones.js?v=5"></script>
+<link rel="stylesheet" href="./boda.css?v=3">
+<script type="module" src="./invitaciones.js?v=6"></script>
 </head>
 <body>
 <header id="inicio">
@@ -42,12 +42,33 @@
 
 <div id="guest" hidden>
 <h2 id="guest-title" tabindex="-1"></h2><p>Puedes cambiar tu respuesta con tu enlace personal. Guárdalo y no lo reenvíes.</p>
-<form method="post" id="rsvp"><label>¿Podrás venir?<select name="answer" required><option value="">Elige una opción</option><option>Sí, asistiré</option><option>No podré asistir</option></select></label>
-<fieldset id="bus-choices" hidden disabled><legend>Transporte · Una plaza por invitación</legend>
-<label>¿Usarás el autobús de ida?<select name="outbound" required><option value="">Elige una opción</option><option>Sí</option><option>No</option></select></label>
-<label>¿Cómo volverás?<select name="inbound" required><option value="">Elige una opción</option><option value="00:00">Autobús de las 00:00</option><option value="03:00">Autobús de las 03:00</option><option>Sin autobús</option></select></label><label>Alergias o necesidades alimentarias (opcional)<textarea name="diet" maxlength="300" rows="2"></textarea></label>
-<small>Si completas este campo, autorizas a Laura y Javi a usar esta información para organizar el menú con el catering. Puedes borrarla dejando el campo vacío y guardando de nuevo.</small></fieldset>
-<button>Guardar respuesta</button><p class="status" id="rsvp-status" role="status"></p></form>
+<form method="post" id="rsvp">
+<fieldset class="choices"><legend>¿Podrás venir?</legend>
+<label><input required type="radio" name="answer" value="Sí, asistiré">Sí, asistiré</label>
+<label><input required type="radio" name="answer" value="No podré asistir">No podré asistir</label>
+</fieldset>
+<fieldset id="bus-choices" hidden disabled>
+<legend>Tu día en la boda</legend>
+<fieldset class="choices"><legend>¿Necesitas autobús de ida?</legend>
+<label><input required type="radio" name="outbound" value="Sí">Sí, voy en bus</label>
+<label><input required type="radio" name="outbound" value="No">Voy por mi cuenta</label>
+</fieldset>
+<fieldset class="choices"><legend>¿Cómo vuelves de madrugada?</legend>
+<label><input required type="radio" name="inbound" value="00:00">Primer turno · 00:00</label>
+<label><input required type="radio" name="inbound" value="03:00">Segundo turno · 03:00</label>
+<label><input required type="radio" name="inbound" value="Sin autobús">Sin autobús</label>
+</fieldset>
+<small>Una plaza por persona y trayecto. Los dos autobuses de vuelta salen de la finca el domingo 19.</small>
+<label>Preferencia de menú (opcional)
+<select name="menu"><option value="">Elige si lo necesitas</option><option>Sin preferencia</option><option>Vegetariano</option><option>Vegano</option><option value="Otro">Otro · Detállalo abajo</option></select></label>
+<label>¿Tienes alergias, intolerancias o alguna necesidad alimentaria? (opcional)
+<textarea name="diet" maxlength="300" rows="2" placeholder="Indica los alimentos que debemos evitar o qué menú necesitas."></textarea></label>
+<small>Al indicar tus necesidades alimentarias, autorizas a Laura y Javi a compartirlas con el catering para preparar tu menú. Para retirarlas, borra el texto y guarda los cambios.</small>
+<label>¿Algo más que debamos tener en cuenta? (opcional)
+<textarea name="notes" maxlength="300" rows="2" placeholder="Por ejemplo, acceso sin escaleras, una trona o un asiento durante el cóctel."></textarea></label>
+</fieldset>
+<p id="decline-info" hidden>Al guardar esta respuesta se anularán tus plazas de autobús y se borrarán las preferencias y observaciones anteriores.</p>
+<button id="save-rsvp">Guardar respuesta</button><p class="status" id="rsvp-status" role="status"></p></form>
 <p><button id="logout" type="button">Salir de la invitación</button></p>
 </div>
 </section>

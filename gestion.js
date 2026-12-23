@@ -66,7 +66,7 @@ for (const tab of tabs) {
   };
 }
 const categories = [
-  { key: "confirmaciones", title: "Confirmaciones", columns: ["Invitación", "Respuesta", "Fecha UTC", "Autobús de ida", "Vuelta", "Menú y alergias"] },
+  { key: "confirmaciones", title: "Confirmaciones", columns: ["Invitación", "Respuesta", "Fecha UTC", "Autobús de ida", "Vuelta", "Alergias y dieta", "Preferencia de menú", "Observaciones"] },
   { key: "musica", title: "Propuestas musicales", columns: ["Invitación", "Canción y artista", "Fecha UTC"] },
   { key: "firmas", title: "Libro de firmas", columns: ["Invitación", "Dedicatoria", "Fecha UTC"] },
 ];
@@ -93,14 +93,14 @@ function renderReports(activity) {
   const reports = byId("reports");
   reports.replaceChildren();
   const confirmed = activity.confirmaciones.filter((row) => row[1] === attending);
-  const trips = [["Ida", 3, "Sí"], ["Vuelta 00:00", 4, "00:00"], ["Vuelta 03:00", 4, "03:00"]];
+  const trips = [["Ida", 3, "Sí"], ["Primer turno · 00:00", 4, "00:00"], ["Segundo turno · 03:00", 4, "03:00"]];
   activity.autobuses = trips.map(([label, index, choice]) => [
     label, String(confirmed.filter((row) => row[index] === choice).length)
   ]);
-  activity.confirmaciones = activity.confirmaciones.map(([code, answer, date, outbound, inbound, diet]) => [
+  activity.confirmaciones = activity.confirmaciones.map(([code, answer, date, outbound, inbound, diet, menu, notes]) => [
     code, answer, date,
     answer === attending ? outbound || "Pendiente" : "No procede",
-    answer === attending ? inbound || "Pendiente" : "No procede", diet
+    answer === attending ? inbound || "Pendiente" : "No procede", diet, menu, notes
   ]);
   const busReport = { key: "autobuses", title: "Plazas de autobús", columns: ["Trayecto", "Personas"] };
   for (const { key, title, columns } of [busReport, ...categories]) {
@@ -186,7 +186,7 @@ function renderPanel({guests, posts, links}, fill = false) {
   byId('totals').textContent = guests.length+' invitados · '+yes+' confirmados · '+(guests.length-yes-pending)+' bajas · '+pending+' pendientes';
   const contributions = type => posts.filter(p=>p[1]===type).map(([name,,value,date])=>[name,value,date]);
   renderReports({
-    confirmaciones:guests.map(g=>[g.nombre,g.respuesta||'Pendiente',g.fecha||'',g.ida||'',g.vuelta||'',g.dieta||'']),
+    confirmaciones:guests.map(g=>[g.nombre,g.respuesta||'Pendiente',g.fecha||'',g.ida||'',g.vuelta||'',g.dieta||'',g.menu||'',g.observaciones||'']),
     musica:contributions('music'), firmas:contributions('book')
   });
   if (fill) for (const service of Object.keys(services)) {
@@ -238,13 +238,28 @@ function renderPeople() {
     }
   };
   for (const g of filtered) {
-    const row = document.createElement('p');
-    const label = document.createElement('span');
+    const row = document.createElement('div');
+    row.className = 'person';
+    const label = document.createElement('div');
+    label.className = 'person-label';
     label.textContent = g.nombre;
     const badge = document.createElement('small');
     badge.className = g.respuesta===attending ? 'yes' : g.respuesta ? 'no' : 'pending';
     badge.textContent = g.respuesta || 'Pendiente';
     label.append(badge);
+    if (g.respuesta === attending) {
+      const details = document.createElement('details');
+      details.className = 'guest-answer';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Ver respuesta';
+      details.append(summary);
+      for (const [title,value] of [['Bus de ida',g.ida],['Vuelta',g.vuelta],['Menú',g.menu],['Alergias y dieta',g.dieta],['Observaciones',g.observaciones]]) {
+        const line = document.createElement('div');
+        line.textContent = title+' · '+(value || 'Sin indicar');
+        details.append(line);
+      }
+      label.append(details);
+    }
     const copy = document.createElement('button');
     copy.textContent = 'Copiar enlace';
     copy.onclick = async () => {

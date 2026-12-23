@@ -7,10 +7,22 @@ const music = byId("music");
 const book = byId("book");
 function toggleTransport() {
   const active = rsvp.elements.namedItem("answer").value === attending;
+  byId("decline-info").hidden = rsvp.elements.namedItem("answer").value !== "No podré asistir";
   byId("bus-choices").disabled = !active;
   byId("bus-choices").hidden = !active;
 }
-rsvp.elements.namedItem("answer").addEventListener("change", toggleTransport);
+rsvp.addEventListener("change", toggleTransport);
+rsvp.addEventListener("input", () => {
+  if (guestCode) byId("rsvp-status").textContent = "Cambios sin guardar.";
+});
+function fillResponse(g) {
+  rsvp.reset();
+  for (const [key,value] of Object.entries({answer:g.respuesta,outbound:g.ida,inbound:g.vuelta,diet:g.dieta,menu:g.menu,notes:g.observaciones})) {
+    rsvp.elements.namedItem(key).value = value || '';
+  }
+  byId('save-rsvp').textContent = g.respuesta ? 'Guardar cambios' : 'Guardar respuesta';
+  toggleTransport();
+}
 
 function refreshLinks(saved) {
   for (const service of Object.keys(services)) {
@@ -46,10 +58,7 @@ function showGuest(data) {
   byId('saludo').textContent = '¡Hola, ' + greeting(g) + '!';
   byId('abrir').textContent = g.respuesta ? 'Revisar mi respuesta' : 'Confirmar asistencia';
   byId('guest-title').textContent = greeting(g) + ', ¿contamos contigo?';
-  for (const [key,value] of Object.entries({answer:g.respuesta,outbound:g.ida,inbound:g.vuelta,diet:g.dieta})) {
-    rsvp.elements.namedItem(key).value = value || '';
-  }
-  toggleTransport();
+  fillResponse(g);
   showPosts(data.posts);
   refreshLinks(data.links);
 
@@ -57,8 +66,15 @@ function showGuest(data) {
 byId('logout').onclick = exit;
 bind(rsvp,'rsvp-status',async fields => {
   if (fields.answer !== attending) fields = {answer:fields.answer};
-  await request('rsvp',guestCode,fields);
-  if (fields.answer !== attending) rsvp.elements.diet.value = '';
+  const groups = rsvp.querySelectorAll('fieldset.choices, #bus-choices');
+  for (const group of groups) group.disabled = true;
+  try {
+    const {guest:saved} = await request('rsvp',guestCode,fields);
+    fillResponse(saved);
+  } finally {
+    for (const group of groups) group.disabled = false;
+    toggleTransport();
+  }
   byId('abrir').textContent = 'Revisar mi respuesta';
   return 'Respuesta guardada. Puedes volver a cambiarla con tu enlace.';
 });
